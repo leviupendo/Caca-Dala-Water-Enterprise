@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2A2F">
+  <meta name="robots" content="noindex">
+  <title>Caca Dala Water Enterprise</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <h1>Caca Dala Water Enterprise</h1>
+      <p class="muted">Sign in to record sales and check your money.</p>
+      <label for="u">Username</label>
+      <input id="u" name="username" autocomplete="username" autocapitalize="none" required>
+      <label for="p">Password</label>
+      <input id="p" name="password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="shell" hidden>
+    <header class="top">
+      <h1 id="biz">Caca Dala Water Enterprise</h1>
+      <span id="who" class="who"></span>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <nav id="nav" aria-label="Main"></nav>
+  </div>
+
+  <dialog id="dlg"></dialog>
+  <div id="receipt" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
