@@ -212,6 +212,12 @@
         if (p.stock_m < l.qty_m) fail(409, "Insufficient stock for " + p.name + " (have " + qtyPlain(p.stock_m) + ", need " + qtyPlain(l.qty_m) + ")");
       }
 
+      if (b.agreed_total != null && b.agreed_total !== "") {
+        const ag = parseMoney(b.agreed_total, "agreed_total");
+        if (ag <= 0 || ag > 10000000000) fail(422, "agreed_total: must be more than zero");
+        total = ag; // the price agreed with the customer; the lines keep the list prices
+      }
+
       // everything checked: now change things
       const at = when || nowIso();
       const sale = {

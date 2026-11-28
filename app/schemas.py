@@ -130,6 +130,7 @@ class SaleIn(BaseModel):
     items: list[ItemIn] = Field(min_length=1, max_length=50)
     mpesa_code: str = ""  # required for M-Pesa: the code from the SMS
     sale_date: date | None = None  # owner only: record a sale that happened on an earlier day
+    agreed_total: Decimal | None = Field(default=None, gt=0, le=100_000_000, max_digits=14, decimal_places=2)  # owner only: the price agreed with the customer
     customer_name: str = Field(default="", max_length=120)
     customer_pin: str = ""
     customer_phone: str = ""

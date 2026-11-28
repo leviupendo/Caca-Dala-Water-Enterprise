@@ -32,6 +32,8 @@
     const n = Number(v);
     return "KES " + n.toLocaleString("en-KE", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
   };
+  const adjustment = (s) => Math.round((Number(s.total) - s.lines.reduce((a, l) => a + Number(l.line_total), 0)) * 100) / 100;
+  const signedMoney = (v) => (v > 0 ? "+ " : "- ") + money(Math.abs(v));
   const qtyText = (v) => String(Number(v));
   const fmtTime = (s) =>
     s ? new Date(s + "Z").toLocaleString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -217,6 +219,7 @@
       s.vehicle_reg ? line("Vehicle", s.vehicle_reg) : null,
       h("hr"),
       s.lines.map((l) => [h("div", {}, l.product_name), line(qtyText(l.qty) + " x " + money(l.unit_price), money(l.line_total))]),
+      adjustment(s) ? line("Agreed price adjustment", signedMoney(adjustment(s))) : null,
       h("hr"),
       h("div", { class: "line tot" }, h("span", {}, s.is_credit_note ? "REFUND" : "TOTAL"), h("span", {}, money(s.total))),
       line(s.status === "credit" ? "Balance due" : "Paid by", s.status === "credit" ? money(s.total) : payText(s)),
@@ -257,6 +260,9 @@
       h("div", {}, h("label", { for: "f-drv" }, "Driver (optional)"), f.driver));
     const codeBox = h("div", {}, h("label", { for: "f-code" }, "M-Pesa code from the SMS"), f.code,
       h("p", { class: "muted small" }, "Check the payment SMS on your phone, then type the 10-character code."));
+    const agreed = isAdmin() ? h("input", { id: "f-agreed", inputmode: "decimal", autocomplete: "off", placeholder: "Leave empty to use the list price" }) : null;
+    const agreedBox = agreed ? h("div", {}, h("label", { for: "f-agreed" }, "Agreed amount (KES, optional)"), agreed,
+      h("p", { class: "muted small" }, "If you and the customer agreed a different total, type it here. It is what you record as received or owed.")) : null;
     const dateNote = h("p", { class: "small", hidden: true });
     const dateBox = isAdmin() ? h("div", {}, h("label", { for: "f-date" }, "Date of sale"), f.date, dateNote) : null;
     const phoneBox = h("div", {}, h("label", { for: "f-phone" }, "Phone number (optional)"), f.phone);
@@ -329,11 +335,14 @@
         (st.pay !== "mpesa" || MPESA_RE.test(cleanCode(f.code.value))) &&
         (st.pay !== "credit" || f.name.value.trim() !== "");
       label.textContent = st.pay === "credit" ? "Customer owes" : "Total";
-      amount.textContent = money(t);
+      const ag = agreed ? agreed.value.trim() : "";
+      const useAg = /^\d{1,12}(\.\d{1,2})?$/.test(ag) && Number(ag) > 0;
+      amount.textContent = money(useAg ? Number(ag) : t);
       charge.textContent = t <= 0 ? "Add items" : st.pay === "cash" ? "Take cash" : st.pay === "mpesa" ? "Save M-Pesa sale" : "Save as owed";
       charge.disabled = !ready || st.busy;
     }
     Object.values(f).forEach((i) => i.addEventListener("input", refresh));
+    if (agreed) agreed.addEventListener("input", refresh);
 
     const form = h("form", { class: "stack", novalidate: true, onsubmit: async (e) => {
       e.preventDefault();
@@ -345,6 +354,7 @@
           payment_method: st.pay,
           items: [...cart.entries()].map(([product_id, qty]) => ({ product_id, qty: String(qty) })),
           mpesa_code: st.pay === "mpesa" ? cleanCode(f.code.value) : "",
+          agreed_total: agreed && agreed.value.trim() ? agreed.value.trim() : null,
           sale_date: dateBox && f.date.value && f.date.value !== eatToday() ? f.date.value : null,
           customer_name: f.name.value.trim(),
           customer_pin: f.pin.value.trim(),
@@ -365,6 +375,7 @@
       dateBox, truckBox, codeBox, custBox,
       h("div", { class: "sect-title" }, "Items"),
       rows.length ? rows : h("p", { class: "empty" }, "No products yet. Add one on the Stock tab."),
+      agreedBox,
       h("div", { class: "chargebar" }, h("div", {}, label, amount), charge));
     refresh();
     return form;
@@ -413,6 +424,7 @@
         h("div", { class: "row" }, h("strong", {}, saleLabel(s)), badge(s.status)),
         h("p", { class: "muted small" }, who(s) + ", " + fmtTime(s.paid_at || s.created_at) + (s.customer_phone ? ", " + s.customer_phone : "") + (s.driver_name ? ", driver " + s.driver_name : "")),
         h("div", { class: "panel" }, s.lines.map((l) => h("div", { class: "kv" }, h("span", {}, qtyText(l.qty) + " x " + l.product_name), h("strong", {}, money(l.line_total)))),
+          adjustment(s) ? h("div", { class: "kv" }, h("span", {}, "Agreed price adjustment"), h("strong", {}, signedMoney(adjustment(s)))) : null,
           h("div", { class: "kv" }, h("span", {}, "Total"), h("strong", {}, money(s.total)))),
         h("p", { class: "small" }, payText(s) + (s.mpesa_receipt ? ", code " + s.mpesa_receipt : "")),
         s.reason ? h("p", { class: "small muted" }, "Reason: " + s.reason) : null,

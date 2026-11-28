@@ -271,3 +271,16 @@ def test_pay_later_sale_paid_on_a_chosen_day(client, admin, cashier, products):
     assert r.status_code == 200, r.text
     assert client.get(f"/reports/money?start={d}&end={d}", headers=admin).json()["money_in"]["total"] == "100.00"
     assert client.get("/reports/money", headers=admin).json()["money_in"]["total"] == "0.00"
+
+
+def test_agreed_price_sets_the_total_owner_only(client, admin, cashier, products):
+    body = {"channel": "truck", "payment_method": "cash", "vehicle_reg": "KDD 1A", "agreed_total": "4500.50",
+            "items": [{"product_id": products["JERRY20"], "qty": "3"}]}
+    assert client.post("/sales", headers=cashier, json=body).status_code == 403
+    r = client.post("/sales", headers=admin, json=body)
+    assert r.status_code == 201, r.text
+    assert r.json()["total"] == "4500.50"
+    assert r.json()["lines"][0]["line_total"] == "150.00"  # the lines keep the list price
+    assert client.get("/reports/money", headers=admin).json()["money_in"]["total"] == "4500.50"
+    bad = dict(body, agreed_total="0")
+    assert client.post("/sales", headers=admin, json=bad).status_code == 422

@@ -1,7 +1,7 @@
 "use strict";
 /* Keeps the app working with no internet. Files are served from the saved copy at once and
    refreshed in the background, so a new version appears the next time the app is opened. */
-const CACHE = "cdw-fe5b1b8fee";
+const CACHE = "cdw-98589ade34";
 const FILES = ["./", "index.html", "app.js", "app.css", "local-engine.js", "local-ui.js", "register-sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

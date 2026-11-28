@@ -43,5 +43,10 @@
  {"m":"POST","path":"/expenses/@x4/void","body":{"reason":"Entered twice"}},
  {"m":"POST","path":"/expenses/@x4/void","body":{"reason":"Entered twice"},"expect":409,"detail":true},
  {"label":"close","m":"POST","path":"/reports/cash-close","body":{"counted_cash":"350"}},
- {"m":"POST","path":"/reports/cash-close","body":{"counted_cash":"1"},"expect":409,"detail":true}
+ {"m":"POST","path":"/reports/cash-close","body":{"counted_cash":"1"},"expect":409,"detail":true},
+ {"label":"ag1","m":"POST","path":"/sales","body":{"channel":"truck","payment_method":"mpesa","mpesa_code":"AGRD111111","vehicle_reg":"kdd 123a","agreed_total":"4500","items":[{"product_id":"@p3","qty":"3"}]}},
+ {"label":"ag2","m":"POST","path":"/sales","body":{"channel":"truck","payment_method":"credit","customer_name":"Baraka Hotel","vehicle_reg":"KCB 9","agreed_total":"1234.50","items":[{"product_id":"@p3","qty":"1"}]}},
+ {"m":"POST","path":"/sales/@ag2/mark-paid","body":{"method":"cash"}},
+ {"m":"POST","path":"/sales/@ag1/credit-note","body":{"reason":"Truck turned back"}},
+ {"m":"POST","path":"/sales","body":{"channel":"counter","payment_method":"cash","agreed_total":"0","items":[{"product_id":"@p1","qty":"1"}]},"expect":422}
 ]

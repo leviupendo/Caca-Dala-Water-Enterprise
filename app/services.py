@@ -66,6 +66,9 @@ def create_sale(db: Session, user: User, data: SaleIn) -> Sale:
     if data.payment_method == "credit" and not data.customer_name.strip():
         raise BusinessError(422, "Pay-later sales need the customer's name")
 
+    if data.agreed_total is not None and user.role != Role.ADMIN:
+        raise BusinessError(403, "Only the owner can set an agreed price")
+
     sale = Sale(
         channel=data.channel,
         payment_method=data.payment_method,
@@ -97,6 +100,8 @@ def create_sale(db: Session, user: User, data: SaleIn) -> Sale:
         )
         total += line_total
     sale.total = money(total)
+    if data.agreed_total is not None:
+        sale.total = money(data.agreed_total)  # the price agreed with the customer; the lines keep the list prices
     db.add(sale)
     db.flush()
     return finalize_sale(db, sale, user, data.mpesa_code or None, when)

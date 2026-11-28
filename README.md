@@ -42,6 +42,8 @@ Cashflow counts when money actually arrived (so a pay-later sale counts on the d
 
 Edmond cannot pay a monthly hosting fee, so I made a version that is only a website. It runs on GitHub Pages, which is free. There is no server and no database in the cloud: all his records are kept inside the browser on his own phone (IndexedDB), and the page keeps working with no internet once it has been opened once. The calculations are a JavaScript copy of the server logic, and I check that both give identical answers by running the same 45-step scenario through each (`tools/parity_python.py` and `tools/parity_node.js`).
 
+**Agreed amount:** on the Sell screen the owner can type the amount agreed with the customer (for a truck, say). That amount becomes the sale total, the money in (or the amount owed) and the refund if the sale is ever reversed. The receipt shows the list-price lines plus an "Agreed price adjustment" line so the difference is visible. Cashiers on the server version cannot use it.
+
 What he gets: sell, pay later, mark paid, costs, stock, the Money weeks, the cash count and the activity log, exactly as in the server version.
 
 What is different, and what I told him plainly:
